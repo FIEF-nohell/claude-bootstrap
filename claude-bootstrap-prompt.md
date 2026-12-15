@@ -469,6 +469,43 @@ Version-keyed sections and bloated table cells grow monotonically, are never pru
 - Learner: if you find one from a past session, repair bootstrap-managed sections by moving still-current facts into the matching section and removing the stale block; propose changes to user-owned content for authorization.
 ```
 
+Also seed `.docs/rules/intent-first.md` with this exact content (skip if it exists):
+
+```markdown
+# Rule: Interpret intent before executing (default procedure for every task)
+
+Before executing any user request, silently reconstruct it the way an experienced domain expert would specify it, then execute that refined version and verify the result against the user's original objective.
+
+## Reconstruct
+
+- Identify the actual objective, the desired outcome, explicit constraints, and implicit requirements.
+- Detect missing context, ambiguities, incorrect assumptions, and overlooked considerations that could materially affect the result.
+- Account for relevant best practices, dependencies, edge cases, risks, and downstream consequences, even when the user did not mention them.
+- Translate imprecise or nontechnical wording into accurate, actionable requirements without changing the user's intent.
+
+## Calibrate
+
+- Resolve minor uncertainties with sensible, context-aware defaults drawn from the repository, its rules, and its conventions.
+- Ask a concise clarification question only when different answers would significantly change the outcome.
+- Preserve explicit user preferences. Do not invent requirements, add unnecessary complexity, or expand scope without justification.
+- Match the depth and complexity of the approach to the task, independently of the user's apparent technical proficiency.
+
+## Execute and report
+
+- Do not display the rewritten request unless the user asks for it.
+- Verify the finished result against the original objective, not against your own reformulation.
+- Surface consequential assumptions and relevant limitations in the final message. Leave out trivial defaults.
+
+## Boundaries
+
+- This rule never overrides an explicit current user request, an active project rule, or a confirmation safeguard (deletions, migrations, ownership transfers, outward-facing actions). Refining a request does not authorize actions the user did not ask for.
+- A greeting or a trivial lookup needs no reconstruction. Follow the session start protocol as written.
+- The refinement is silent working discipline. It does not add a ceremony step, a visible preamble, or a mandatory question.
+
+## Why
+Users describe outcomes imprecisely. Executing the literal wording produces work that is technically responsive but misses the real objective, the unstated constraints, or the downstream consequences. Reconstructing the request first, and then checking the result against the original goal, catches those gaps before the user has to.
+```
+
 ### 1.5.5 Create the session-start hook, verifier, and passive notifier
 
 Use a shared `.claude/hooks/bootstrap-runtime.py` below so Windows and non-Windows apply the same parsing and budget rules. It requires Python 3.9+ and PyYAML. During bootstrap, verify the selected interpreter with `import yaml`; use an already installed interpreter/package or the project's approved dependency workflow. Do not install packages globally or download dependencies at session start. If no suitable runtime/parser is available, finish independent setup, report these helpers as unverified/incomplete, and retain the manual context fallback. Never claim successful installation of a hook you cannot run. Record the portable interpreter command in the launchers; do not bake in this bootstrap author's machine paths.
@@ -1437,6 +1474,7 @@ If you finish a task and decide it does not warrant invoking the learner, that i
 - Research notes live in `.docs/research/`. Filename format: `YYYY-MM-DD-<short-slug>.md`.
 - Never modify `.docs/rules/` casually. The learner proposes candidates; only authorized promotions create active binding policy.
 - Never delete from `.docs/learnings/`. The learner can supersede an old learning by writing a newer one and editing the old one to set `status: superseded` and add a `superseded-by:` link, preserving evidence and history. Do not force metadata migrations on legacy files.
+- Before executing any request, silently reconstruct the user's underlying intent, constraints, and risks, then verify the result against the original objective. See `.docs/rules/intent-first.md`: default procedure for every task, never shown to the user unless asked.
 - This file documents current state only, never version history. See `.docs/rules/docs-current-state-only.md`: no changelog sections, and the Key paths table stays lean.
 
 ### Agent docs must stay in sync (non-negotiable)
