@@ -129,6 +129,10 @@ The bootstrap also gains a remote module registry. Optional capability packs rem
 
 Only a fresh startup triggers an asynchronous check. Results, including failures, are cached for 24 hours outside the repository. Startup reads the cache without waiting for the network, so a cold-cache result normally appears on the next fresh startup. Requests have a 2.5-second total deadline; failures are silent. Notices contain only version information and the trusted details URL. No update is downloaded or installed. Set `CLAUDE_BOOTSTRAP_UPDATE_CHECK=0`, or set `update-source.enabled` to `false` in the manifest, to opt out. No trusted source means no request.
 
+### v14
+
+Adds `intent-first` as a seeded universal rule and default procedure for every task. Before executing a request, the agent silently reconstructs the user's underlying intent, constraints, and risks as an experienced domain expert would, resolves minor uncertainties with context-aware defaults, asks only when the answer would materially change the outcome, and verifies the result against the original objective. It never overrides an explicit user request, an active rule, or a confirmation safeguard. A v13 project picks up the rule on re-run (step 1.0.5, item 12); an existing `intent-first.md` is never altered.
+
 ## Permissions baked in
 
 The bootstrap commits an opinionated permissions allowlist to `.claude/settings.json`:
