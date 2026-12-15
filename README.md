@@ -71,7 +71,7 @@ When run, it produces (or merges into existing files):
     evaluations/               optional baseline/candidate fixtures and results for existing repos
     plans/                     implementation plans, one per task (frontmatter carries a base sha for exact review diffs)
     learnings/                 contextual lessons, updated or superseded without deletion
-    rules/                     hard rules, more granular than AGENTS.md (seeded: plan-execution, agent-docs-sync, docs-current-state-only; Phase 3 adds verification)
+    rules/                     hard rules, more granular than AGENTS.md (seeded: plan-execution, agent-docs-sync, docs-current-state-only, intent-first; Phase 3 adds verification)
     decisions/                 settled choices, alternatives, rationale, and evidence
     styleguide/                preferred conventions supported by repository evidence
     research/                  findings from the researcher agent (incl. Mode B context note)
