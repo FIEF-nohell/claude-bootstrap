@@ -133,6 +133,8 @@ Only a fresh startup triggers an asynchronous check. Results, including failures
 
 Adds `intent-first` as a seeded universal rule and default procedure for every task. Before executing a request, the agent silently reconstructs the user's underlying intent, constraints, and risks as an experienced domain expert would, resolves minor uncertainties with context-aware defaults, asks only when the answer would materially change the outcome, and verifies the result against the original objective. It never overrides an explicit user request, an active rule, or a confirmation safeguard. A v13 project picks up the rule on re-run (step 1.0.5, item 12); an existing `intent-first.md` is never altered.
 
+The prompt also gains a completion checklist (step 3.4) that the bootstrapping agent runs as a final gate for both fresh installs and updates: eight groups covering preflight, settings, knowledge base, runtime machinery, agents, instructions, manifest and verification, and the version stamp. Items that block the stamp are marked, and anything not applicable must be marked `n/a` with a reason. The checklist lives only in the prompt; nothing is installed into projects, so it did not need a version bump.
+
 ## Permissions baked in
 
 The bootstrap commits an opinionated permissions allowlist to `.claude/settings.json`:

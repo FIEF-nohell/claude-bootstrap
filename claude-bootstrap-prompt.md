@@ -37,6 +37,8 @@ Execute in this order:
 
 Do not skip phases. Do not reorder phases. Do not announce each phase to the user with a wall of text. Brief progress updates only.
 
+**Track completion with the checklist in 3.4.** This prompt is long and every phase has many small obligations. Before the first write, read the checklist in 3.4 once so you know what "done" means. If a task tracker is available, create one task per checklist group and tick each as its items are verified. Do not announce the checklist to the user and do not write it into the repository. It is a working gate, and 3.4 requires you to run it before the final summary.
+
 ---
 
 ## Phase 1: Infrastructure setup
@@ -1615,7 +1617,60 @@ Exercise the hook launchers with JSON stdin for `startup`, `resume`, `clear`, `c
 
 Review the final migration diff for preserved user content, duplicate hooks/sections, and any contradictory v9/v10 retrieval or learner instructions. Verify task-evidence schema, retrieval fixtures, learning metadata, and baseline-versus-candidate evaluation behavior. Errors in newly generated/managed artifacts block a successful v14 stamp; unresolved legacy warnings or unavailable native checks must be explicitly listed with their consequences. After an otherwise successful run, update owned version markers and the installed manifest version together, then rerun verification against those final files.
 
-### 3.4 Final summary to user
+### 3.4 Completion checklist (final gate)
+
+Run this after 3.3 and before the final summary. It applies to a fresh bootstrap and to an update of a prior one. For each item, verify against the actual files (list the directory, parse the file, grep for the marker), not against your memory of having written it. An item that does not apply to this run (Mode A, nothing to migrate, user declined) is marked `n/a` with its reason, never silently skipped. Fix every unchecked item you can fix under the ownership contract in 1.0.6, rerun the affected check, and list anything still open in the final summary. Do not stamp the version marker while an item that blocks it (marked **[blocks stamp]**) is open.
+
+**A. Preflight**
+- [ ] Whole prompt read before the first tool call; no handshake reply (`Ready to work.`) given before the phases ran.
+- [ ] Mode recorded (A greenfield or B existing repo) per 1.0.
+- [ ] Prior bootstrap detected or ruled out; if detected, prior version noted and `.claude/bootstrap-manifest.json` read before any change (1.0.5, 1.0.6).
+- [ ] Every migration in 1.0.5 whose condition holds was applied, declined (recorded), or reported. For a v13 or earlier project, item 12 ran (`intent-first` seeded).
+
+**B. Repository and settings**
+- [ ] Git repository exists (1.2).
+- [ ] `.gitignore` carries the bootstrap entries exactly once, with no duplicates and no user lines removed (1.3).
+- [ ] `.claude/settings.json` parses as JSON, has the permissions allowlist, carries no paired `Write(<glob>)` entries beside `Edit(<glob>)`, and registers the session-start hook and the asynchronous startup updater (1.4). **[blocks stamp]**
+
+**C. Knowledge base**
+- [ ] `.docs/` has `evidence/`, `plans/`, `learnings/`, `rules/`, `decisions/`, `styleguide/`, `research/` (and `evaluations/` only where 1.5 calls for it), each with a short `README.md` (1.5).
+- [ ] `.docs/rules/README.md` documents the rule metadata schema and scope grammar; `.docs/learnings/README.md` links to it.
+- [ ] Four seeded rules exist with valid frontmatter (unique `id`, `status: active`, `scope: "**"`, `priority`, `owner`, `confidence`, ISO `last-reviewed`): `plan-execution`, `agent-docs-sync`, `docs-current-state-only`, `intent-first`. **[blocks stamp]**
+- [ ] `.docs/rules/verification.md` exists (Phase 3, 3.2), with `TBD` noted in Mode A if no commands exist yet.
+- [ ] No existing user rule, learning, or note was overwritten, rewritten, or deleted without confirmation.
+
+**D. Runtime machinery**
+- [ ] Hook launchers exist for both platforms: `session-start`, `bootstrap-update`, and `verify-governance`, each as `.ps1` and `.sh`, plus the shared helper they call (1.5.5). **[blocks stamp]**
+- [ ] Every command registered in `.claude/settings.json` points at a file that exists.
+- [ ] Retrieval helper and evaluation fixtures exist (1.5.7).
+- [ ] Hook launchers were exercised for `startup`, `resume`, `clear`, `compact`, and `fork`; emitted size is within 16,000 characters; the overflow fallback was tested on a disposable fixture (3.3).
+
+**E. Agents and commands**
+- [ ] Six core agents exist in `.claude/agents/`: `planner`, `implementer`, `reviewer`, `researcher`, `debugger`, `learner`. Each has valid frontmatter (`name`, `description`, `tools`, `model`) and a stable alias (`opus`, `sonnet`, `haiku`), never a numbered model ID. **[blocks stamp]**
+- [ ] `.claude/commands/learn.md` and the `.claude/commands/design-studio.md` launcher exist (1.7). The launcher contains no module prompts.
+- [ ] Mode B only: tailored agents generated (zero is acceptable), none duplicating an existing agent, each carrying real paths and delegation boundaries (2.2).
+- [ ] Every agent file has a row in the **Available agents** table and a line in **Routing heuristics** in `AGENTS.md`, and the row's `When to call` equals the agent's `description` (2.3, 1.5.6). **[blocks stamp]**
+
+**F. Project instructions**
+- [ ] `AGENTS.md` exists, carries `> Bootstrapped by nohell v14` exactly once directly under the H1, and contains the instruction hierarchy, session start protocol, retrieval contract, resume protocol, agent table, routing heuristics, hard conventions (including the intent-first line), and commit/PR hygiene (1.8).
+- [ ] `CLAUDE.md` is the pointer stub: version marker once, the `@AGENTS.md` import line, no duplicated policy (3.3). **[blocks stamp]**
+- [ ] The Project-specific section holds real facts or `unknown`, never invented ones (3.2). In Mode A, `TBD` is correct and said so.
+- [ ] `AGENTS.md` has no changelog or version-history sections, and the Key paths table is lean (`docs-current-state-only`).
+- [ ] The `### Image generation` section exists if and only if the `cc-nano-banana` skill is available (1.9).
+- [ ] Mode B only: the context note `.docs/research/YYYY-MM-DD-bootstrap-context.md` exists once, with no dated duplicate (2.1).
+
+**G. Manifest and verification**
+- [ ] `.claude/bootstrap-manifest.json` parses, carries the update and module sources (or `null` where untrusted), and has one record per artifact this run created, migrated, or removed, each with an ownership class and a real SHA-256 baseline. No placeholder records. **[blocks stamp]**
+- [ ] Every JSON and YAML file this run generated parses with the verified parser.
+- [ ] Report-only governance verifier ran; exit code and findings captured (1.5.6). Exit 2 or findings in managed artifacts **[block stamp]**; legacy warnings are listed individually.
+- [ ] Native checks (agent-list validation, dispatch smoke test) are recorded as passed, failed, or not run.
+- [ ] Final migration diff reviewed for preserved user content and duplicate hooks or sections.
+
+**H. Stamp and handoff**
+- [ ] Only after A to G pass: version markers in `AGENTS.md` and `CLAUDE.md` and `"bootstrap-version": 14` in the manifest set together, then the verifier rerun against the final files. Otherwise the repo stays a partial upgrade at its prior version and the summary says so.
+- [ ] Final summary (3.5) produced with every required line: Created, Modified, Skipped, mode, stamp status, Migration (if any), Governance, Updates, Style guide, and any `n/a` or open checklist items with reasons.
+
+### 3.5 Final summary to user
 
 Print a concise summary of what was created or modified, grouped by:
 - **Created** (new files)
